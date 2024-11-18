@@ -1,0 +1,359 @@
+This is [[GenPhysX]]'s 2.0 quick guide. [[GenPhysX#Documentation | Full documentation]] is also available.
+
+__TOC__
+
+
+== Requirements ==
+
+To be updated for external users...
+
+== Running GenPhysX ==
+
+*Run GenPhysX by typing at the shell prompt:
+
+ GenPhysX -gridfile mygrid.fst [-batch] [ your options -- see description below ]
+
+*WARNING: You must specify your options, if you only type “GenPhysX -gridfile mygrid.fst -batch”, the default values (LEGACY) will be used!
+
+*If the combination of databases and fields used by the operational global model is sufficient for your needs, try:
+
+ GenPhysX -gridfile mygrid.fst -batch -target LEGACY [ other options -- see below ] 
+
+*But if you want to have full control of your databases and output, you can. In this case, don't use the option -target. Instead, notice that GenPhysX can take various arguments, including the subset of geophysical fields that you want to generate, the combination of databases you want to use, etc. Just type '''GenPhysX -help''' to get the following list:
+
+   Information parameters:
+      [-help]                                    : This information
+      [-version]                                 : GenPhysX version
+      [-verbose]  (DEBUG)                        : Trace level (0 ERROR, 1 WARNING, 2 INFO, 3 DEBUG)
+   Input parameters:
+      [-gridfile] ()                             : FSTD file to get the grid from if no GEM namelist
+      [-result]   (genphysx)                     : Result filename
+      [-target]   ()                             : Set necessary flags for target model { AURAMS LEGACY GEMMESO GEM4.4 GDPS-5.1 RELWS-1.0 }
+      [-param]    ()                             : User parameter definition to include
+   Processing parameters:
+      Specify databases in order of processing joined by + ex: STRM+USGS
+      [-topo]     ()                             : Topography method(s) among { USGS SRTM CDEM CDED250 CDED50 ASTERGDEM GTOPO30 GMTED30 GMTED15 GMTED75 }
+      [-mask]     ()                             : Mask method, one of { USGS_R USGS GLC2000 GLOBCOVER CANVEC MCD12Q1 CCI_LC AAFC }
+      [-geomask]  ()                             : Geographical mask method, one of { CANADA }
+      [-vege]     ()                             : Vegetation method(s) among { USGS_R USGS GLC2000 GLOBCOVER CCRS EOSD LCC2000V CORINE MCD12Q1 CCI_LC AAFC NALCMS }
+      [-soil]     ()                             : Soil method(s) among { USDA AGRC FAO HWSD JPL BNU CANSIS <font color=#0000FF>SLC SOILGRIDS</font> }
+      [-egmgh]    ()                             : Earth gravitional model {<font color=#FF00FF> EGM96  EGM2008 </font>}
+      [-aspect]   ()                             : Slope and aspect method(s) among { SRTM CDED250 CDED50 CDEM GTOPO30 <font color=#FF00FF>USGS</font> }
+      [-bathy]    ()                             : Bathymetry using dataset(s) among { <font color=#00FFFF>GEBCO HYDROLAKES CHS NCEI</font> }
+      [-biogenic] ()                             : Biogenic method(s) among { BELD VF }
+      [-hydro]    ()                             : Hydrographic method(s) among { NHN NHD HSRN DCW }
+      [-urban]    ()                             : Urban coverage { True HALIFAX QUEBEC MONTREAL OTTAWA TORONTO REGINA ... }
+      [-smoke]    ()                             : SMOKE emissions {} 
+      [-rindex]   ()                             : SMOKE restart index (default 1)
+      [-check]    ()                             : Do consistency checks { STD }
+      [-subgrid]  ()                             : Calculates sub grid horography fields { LEGACY STD <font color=#00FF00>SPLIT</font> }
+      [-diag]                                    : Do diagnostics (Not implemented yet)
+   Specific processing parameters:
+      [-hydraulic]                               : Generate Soil hydraulic parameters
+      [-topostag]                                : Treat multiple grids as staggered topography grids
+      [-mefilter] (STD)                          : Select filter to use for topography field ME <font color=#0000FF>{ STD LPASS }</font>
+                                                   STD is GEM filter, and LPASS is low pass filter, see filter options below
+      [-z0filter]                                : Apply GEM filter to roughness length (Only for Z0 created using -z0topo, will not apply for -z0notopo)
+      [-z0notopo] ()                             : generate Z0 by excluding topography from Z0 and ZP <font color=#00FF00>{ STD CANOPY CANOPY_LT }</font>
+      [-z0topo]   ()                             : generate Z0 <font color=#00FF00>{ STD LEGACY }</font>
+      [-z0crop]   (0.0)                          : if higher than zero, this is the minimum crop fraction to enable use of VF lut z0 instead of z0vg when z0notopo is set to CANOPY   
+      [-celldim]  (1)                            : Grid cell dimension (1=point, 2=area)
+      [-compress] (False)                        : Compress standard file output
+      [-nbits]    (32)                           : Maximum number of bits to use to save RPN fields
+   Batch mode parameters:
+      [-batch]                                   : Launch in batch mode
+      [-path]                                    : Remote path if local not accessible
+      [-mail]     ()                             : EMail address to send completion mail
+      [-mach]     (pollux)                       : Machine to run on in batch mode
+      [-t]        (7200)                         : Reserved CPU time (s)
+      [-cm]       (400000)                       : Reserved RAM (MB)
+
+* As of this version, GenPhysX will treat multiple grids the same way, generating all of the fields on each grids. If you have staggered topographic grids, use the -topostag flag to avoid this behavior and only generate topograhy on theses.
+
+=== Parameters details ===
+*<font color=#00FF00>In green are new parameter values for version 2.3.3 and above</font>
+*<font color=#0000FF>In blue are new parameter values for version 2.4.1</font>
+*<font color=#FF00FF>In pink are new parameter values for version 2.5.1</font>
+*<font color=#00FFFF>In cyan are new parameter values to be implemented in next version</font>
+
+ZVG2 is calculated as follow:   
+
+    VegeZ0 = {0.001 0.0003 0.001 1.5 3.5 1.0 2.0 3.0 0.8 0.05 0.15 0.15 0.02 0.08 0.08 0.08 0.35 0.25 0.1 0.08 1.35 0.01 0.05 0.05 1.5 0.05 }  
+  
+    ZVG2 =  Somme (  VFi * VegeZ0 ) / Somme(VF)
+
+==== -z0notopo ====
+* Do not consider orographic contribution in momentum roughness calculations  and variables : z0   and  zp=ln(z0) 
+* Added Since v2.3.0, and from v2.3.2, must specify with option value of { '''STD''' or '''CANOPY''', '''CANOPY_LT''' }
+* Z0 and ZP created with -z0notopo are not filtered.
+
+===== -z0notopo STD =====
+STD: Standard  (look-up table)
+Uses the look-up table that is in ISBA for vegetation roughness.
+
+   Z0  =  max( .001,   ZVG2 )
+
+===== -z0notopo CANOPY =====
+CANOPY: Canopy height database
+Uses The Geoscience Laser Altimeter System [[GLAS]] database of Vegetation Canopy Height to specify vegetation roughness
+
+'''NOTE''': GLAS provides no information for low vegetation and water, glaciers. The gaps in the database with this option are filled with the GEM value for water and glacier roughness=0.001 ... but this lead to extremely low values in areas of low vegetation. Within cities, there are no values other than zero, GenPhysX use the value of 0.75 set as default in the variable GeoPhysX::Const(z0minUr) to fill cities areas.  ===> <font color=#FF0000> THIS OPTION SHOULD NOT BE USED IF POSSIBLE</font>
+
+Z0VG is calculated as follow:   
+
+   Z0VG = Aggregate( GLASTILE/10.0 )
+
+===== -z0notopo CANOPY_LT =====
+CANOPY_LT: Canopy height database + Look-up Table (LT)
+*Uses The Geoscience Laser Altimeter System [[GLAS]] database of Vegetation Canopy Height to specify '''high''' vegetation roughness because GLAS provides no information for low vegetation, urban areas.
+*The '''low''' vegetation and urban areas vegetation roughness is calculated using the look-up table for local momentum roughness used in SVS (i.e., the look-up table is different than the one in option "STD"
+
+*<font color=red>  '''Field Z0 and ZP won't be produced if option -z0notopo is set to CANOPY_LT. <br> 
+Instead two sets of roughnesses are produced:Z0VG/ZPVG and Z0LC/ZPLC''' </font>
+
+Z0VG/ZPVG:  Vegetation ONLY roughness 
+Z0LC/ZPLC:  Local surface roughness that considers all natural surfaces: vegetation, water and ice.
+
+Z0VG is calculated as follow:  
+   Z0VH =  exp( Aggregate( ln(GLASTILE/10.0) ) )
+   ZPVG =  Sum(  VFi * ln(Z0VH) ) / Sum(VF)   
+   Z0VG =  exp(ZPVG)   
+        
+'''NOTE''': GEM needs ZP=ln(z0)  which is NOT CREATED, the user will need to copy ZPVG or ZPLC into ZP to run GEM. Currently, we usually use ZPLC for ZP.
+
+==== -mefilter ====
+* default value is STD for GEM filter, can be set to  LPASS, with specific settings defined below
+* This option only select filter used on topography field to produce ME field saved to output file.
+* The filter for ME in calculation of Z0 is selected by another variable [https://wiki.cmc.ec.gc.ca/wiki/GenPhysX-2.0/Guide#-param MEFilterForZ0]
+
+==== -subgrid ====
+* The value of LEGACY will also trigger Legacy mode for the area weighted averaging of USGS topography to match with Genesis ME field.
+*<font color=#FF0000>N.B. Fields Y7,Y8,Y9 won't be produced if -subgrid option is set to LEGACY, they will be generated only when set to STD or SPLIT</font>
+
+* STD : imply  Z0Topo=STD.
+** create low resolution topography fields :  MEL ,  LRMS
+** create gradient fields :      GXX,   GYY, GXY
+** create correction fields :   FLR,   FHR, FLRP, FHRP
+** create launching height field : LH, Y7, Y8, Y9
+** create fields : ZREF,  ZTOP, ZVG1, ZVG2,  SSS, Z0 and ZP with orography 
+
+* SPLIT : imply  Z0Topo=STD
+** create launching height field LH  with seperated subgrid scale variance. See https://wiki.cmc.ec.gc.ca/images/9/98/Orography_sigma.pdf
+** create fields using SPLIT method : Y7,Y8,Y9, SSS
+** create fields : ZREF,  ZTOP,  , ZVG1, ZVG2,  Z0 et ZP  with orography using SPLIT method created fields.
+
+* For more information see : [[Subgrid Orography|Subgrid Orography]]
+
+==== -mask ====
+* At the moment, it is not possible to combine databases for the [[land/water mask]] (i.e. only one of the choices USGS GLOBCOVER CANVEC MCD12Q1 GLC2000 CCI_LC is allowed).
+* However, using FallbackMask, CANVEC can be combined with other database and complete all grid point that contains no data. Simply pre-generate a mask and save it to an intermediate file, then set Path(FallbackMask) to that MG file. Or define Param(FallbackMask) to one of the other database. 
+* If mask differs from vege, then a special consistency check will be applied to rebalance all VF fields according to MG, giving priorities to MG,VF1,VF3,VF21. Where nearest not water value in VG field will be used to fill any grid point that all VF is only water.
+*<font color=#00FFFF>If mask is not specified then mask will be created using vege as  MG=1.0-VF1-VF3
+</font>
+
+==== -bathy ====
+
+* Bathymetry field can be created by combining several databases. ex: "GEBCO+HYDROLAKES+CHS+NCEI"
+* Only GEBCO can be used alone (global database)
+
+==== -result ====
+* The option -result allows you to define the name of the output files, as well as the directory where those files are to be transferred to: e.g. the option -result /data/dormrb04/xxxx/toto should produce 3 output files "toto.fst , toto_aux.fst and toto_meta.txt" in the directory /data/dormrb04/xxxx/. [ WARNING: Avoid using ”.” in the output name ]
+* A listing of the job should be found in your ~/listings directory (make sure you have one).
+
+==== -celldim ====
+* Default value is 1. 1 = point, 2 = area.
+* It has been decided that by default celldim would be 1 to reproduce results similar to the one used by Gengeo and Genesis as some form of 'double counting' occurs when celldim = 2.
+* L'utilisation de ce paramètre est absolument nécessaire si la résolution de la grille destination est plus petite que celle des données sources car en mode point (celldim=1), les intersections des cellules de grilles seront sporadiques. En mode rectangle (celldim=2), on s'assure d'avoir des intersections.
+
+==== -target ====
+* This flag defines a set of database and processing for a specific target model (GEMMESO,LEGACY,...). You can use this flag in combination of other ones (-topo, -vege, ...) to use the basic databases of the target but override others. Specify the overrides after the target selection flag. To make sure, if you're using the -target flag, make it the first parameter in the command. 
+
+Available targets are the following with its settings.
+
+* "AURAMS"
+<pre>
+set Param(Topo)     "USGS"
+set Param(Vege)     "USGS"
+set Param(Mask)     "USGS"
+set Param(Soil)     "USDA AGRC FAO"
+set Param(Check)    "STD"
+set Param(Sub)      ""
+set Param(Z0Filter) False
+set Param(Compress) False
+set Param(TopoStag) True
+set Param(Cell)     2
+set Settings(TOPO_DGFMS_L) True
+set Settings(TOPO_DGFMX_L) True
+set Settings(TOPO_FILMX_L) True          
+</pre>
+
+* "LEGACY"  
+<pre>
+set Param(Topo)     "USGS"
+set Param(Vege)     "USGS"
+set Param(Mask)     "USGS"
+set Param(Soil)     "USDA AGRC FAO"
+set Param(Check)    "STD"
+set Param(Sub)      "LEGACY"
+set Param(Z0Filter) False
+set Param(Compress) False
+set Param(TopoStag) True
+set Settings(TOPO_DGFMS_L) True
+set Settings(TOPO_DGFMX_L) True
+set Settings(TOPO_FILMX_L) True
+</pre>
+  
+* "GEMMESO"
+<pre>
+set Param(Topo)     "USGS"
+set Param(Vege)     "USGS"
+set Param(Mask)     "USGS"
+set Param(Soil)     "USDA AGRC FAO"
+set Param(Check)    "STD"
+set Param(Sub)      "STD"
+set Param(Z0Filter) True
+set Param(Compress) False
+set Settings(TOPO_DGFMS_L) True
+set Settings(TOPO_DGFMX_L) True
+set Settings(TOPO_FILMX_L) True
+</pre>
+
+* "GEM4.4"  
+<pre>
+set Param(Topo)     "GTOPO30"
+set Param(Vege)     "GLC2000"
+set Param(Mask)     "GLC2000"
+set Param(Soil)     "JPL"
+set Param(Check)    "STD"
+set Param(Sub)      "STD"
+set Param(Z0Filter) True
+set Param(Compress) False
+set Param(Cell)     2
+set Settings(TOPO_DGFMS_L) True
+set Settings(TOPO_DGFMX_L) True
+set Settings(TOPO_FILMX_L) True
+</pre>
+
+*      "GDPS-5.1" 
+<pre>
+set Param(Topo)     "USGS"
+set Param(Vege)     "USGS_R"
+set Param(Mask)     "USGS_R"
+set Param(Soil)     "USDA AGRC FAO"
+set Param(Check)    "STD"
+set Param(Sub)      "LEGACY"
+set Param(Z0Filter) False
+set Param(Compress) False
+set Param(Cell)     1
+set Settings(TOPO_DGFMS_L) True
+set Settings(TOPO_DGFMX_L) True
+set Settings(TOPO_FILMX_L) True
+set Settings(TOPO_CLIP_ORO_L) False
+</pre>
+
+* "RELWS-1.0" 
+<pre>
+set Param(Topo)     "CDED250 SRTM"
+set Param(Vege)     "CCI_LC"
+set Param(Mask)     "CCI_LC"
+set Param(Soil)     "BNU"
+set Param(Check)    "STD"
+set Param(Sub)      "STD"
+set Param(Z0Filter) True
+set Param(Z0NoTopo) CANOPY
+set Param(Compress) False
+set Param(Cell)     2
+set Settings(GRD_TYP_S)    LU
+set Settings(TOPO_DGFMS_L) True
+set Settings(TOPO_DGFMX_L) True
+set Settings(TOPO_FILMX_L) True
+set Settings(TOPO_CLIP_ORO_L) False
+set Const(z0minUr)  0.01
+</pre>
+
+==== -param ====
+
+* You can use this to overwrite default GenPhysX's parameters by specifying a script with your new values. For example, you might want to test a different vegetation correspondance table or specify different topographic filter settings:
+*<font color=#00FFFF> Soon, it will be possible to define correspondace table using CSV file, and to have classes that splits into several VF with different proportion. This will be implemented only for CCI_LC at first. And can be enable with the variable UseVegeLUT, see below.</font>
+
+
+
+<source lang=TCL>#----- topography filter settings
+set GenX::Settings(GRD_TYP_S)    GU
+set GenX::Settings(TOPO_DGFMS_L) True
+set GenX::Settings(TOPO_DGFMX_L) True
+set GenX::Settings(TOPO_FILMX_L) True
+
+#----- choose the filter to be used on MENF for computation of Z0
+#   Default is STD, can be  LPASS or NONE
+set    GenX ::Param(MEFilterForZ0)    STD
+
+#----- LPASS topography filters settings
+set GenX::Settings(LPASSFLT_RC_DELTAX)         3.0
+set GenX::Settings(LPASSFLT_P)                 20
+set GenX::Settings(LPASSFLT_MASK_OPERATOR)     1
+set GenX::Settings(LPASSFLT_MASK_THRESHOLD)    100.0
+set GenX::Settings(LPASSFLT_APPLY_MINMAX)      True
+
+#----- New LCC2000V correspondance table
+set GeoPhysX::Const(LCC2000V2RPN) { {   0   10  11  12 20 30 31 32 33 34 35 36 37 40 50 51 52 53 80   81        82        83      100 101 102 103 104 110 121 122  123     200 210 211 212 213 220 221 222 223 230 231 232 233 }
+                                    { -99 -99  -99 -99  3 24  2 24 24 21 24 24 24 22 26 11 11 22 23 { 25 23 } { 26 23 } { 13 23 }  13  22  14  22  22  14  15  15 { 15 13 } 25   4   4   4   4  7    7   7   7  25  25  25  24 } }
+
+#----- Fallback mask to complete CANVEC
+# file containing a pregenerated MG using other database
+set  Path(FallbackMask)      /data/cmds/afsm/van/GenPhysX/my_grid/globcover_mask/out.fst
+# if above not defined, then this will generate a fallback mask on the fly
+# could be one of : USGS GLC2000 GLOBCOVER
+set  Param(FallbackMask)     GLOBCOVER
+
+#------enable use of Detailed Vegetation Lookup Table using CSV file
+set  GenX::Param(UseVegeLUT)    True
+# a default file for  CCI_LC  is predefined but it can be override as follow:
+set  GenX::Path(CCILC_LUT_CSV)    $GenX::Param(Dbase)/$GenX::Path(CCI_LC)/CCI_LC_lut.csv
+
+</source>
+:*Refer to the header of the module files (GenX.tcl, GeoPhysX.tcl, BioGenX.tcl ...) for the various constants and table definitions.
+
+
+===== TOPO_ZVG2_TYPE =====
+When calculating the z0 with a topographic contribution (z0topo) , the user can still decide to use different local roughness calculations.
+<br>To overide the default look up-table local roughness calculation, and use the vegetation height database as defined in :  [[#-z0notopo CANOPY_LT]]
+
+The user can add the following line in its param file:
+   set GenX::Param(TOPO_ZVG2_TYPE)             CANOPY_LT
+
+==== -topo ====
+* When USGS is selected, it is possible to set the averaging mode to Legacy in order to obtain similar results with Genesis. Beware, this option is only valid for USGS, if enabled with another database, empty or unexpected results will occur with topography fields 
+<source lang=TCL>
+set  GeoPhysX ::Opt(LegacyMode)  True
+</source>
+* The value SRTM will default to SRTMv4 which is the old 90m resolution database. 
+* To obtain the SRTM 3.0 (30m resolution), it is necessary to define the following parameters:
+* Beware, the processing time will increase by a factor of 9.
+<source lang=TCL>#----- SRTM 30 m settings
+set GenX::Path(SRTM)    SRTM30
+set GenX::Param(SRTM3)  True
+</source>
+
+==== -aspect ====
+
+Option used to calculate slope and aspect. 
+
+<font color="red"> '''Warning''' </font> : GTOPO30 leads to lines along GTOPO30 tiles and missing tiles *possibly*. Use USGS instead.
+
+== YinYan Grid ==
+
+Note that for a Yin Yan grid, the geophysical fields must be generated separately for the two (Yin and Yan) components. Once both sets of geophysical fields are generated they can be merged into a Universal grid (U grid) using the GEM executable "yyencode.Abs", e.g.
+
+ yyencode.Abs -yin tape1 -yin tape2 -o tapeU
+
+
+== Known Issues ==
+
+<font color=#FF0000>
+*N.B. It is expected to have difference between fields generated by older version of GenPhysX running on ubuntu12 and  newer version running on ubuntu14. 
+Because of aggregation method as used in the past (Genesis) and also used currently in GenPhysX, where data are averaged by assigning each data point entirely to a single gridpoint. It is determined that there will be differences that are caused by grid transformation functions between source data and target grid coordinates. Some data coordinates may fall exactly on the edge of 2 grid points, and changing OS/compiler may tip the balance and alter previous outcome dramatically. This difference maybe small in most cases, but for Topography, it could be quite big, because adding height in meters to a grid point or a nearby grid point instead will change the average a lot.</font>
+
+== See also ==
+
+* [[GenPhysX#Documentation | GenPhysX's full documentation]]
