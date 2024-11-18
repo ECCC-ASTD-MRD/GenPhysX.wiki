@@ -1,0 +1,670 @@
+Aggregated description of the [[geospatial databases]] supported by [[GenPhysX]]. 
+
+
+== General notes  ==
+
+* Please refer to the individual pages of the [[geospatial databases]] to learn about their specifications.
+* If your target grid is of higher spatial resolution than any of the source geospatial database, you must specify 'celldim =2' when [[GenPhysX/Guide#Running_GenPhysX|running GenPhysX]] otherwise some of the target grid points will be empty.
+* [[Ayrton Zadra]] documented [http://iweb.cmc.ec.gc.ca/~armnaza/aux_tutorial/tutorial_probs.html examples of problems with current databases], screenshots included. Specifically:
+** "Ghost" mountain in USGS BC area
+** CDED topography missing near the coast of some areas
+** Discrepancies between vegetation databases
+** Border impact of SRTM and USGS topography 
+* Consistency among databases is not guaranteed.
+* The geospatial databases are located on ''hawa:/data/shared_1_b0/armn/''
+
+
+== Topography  ==
+
+Here's the [[Digital elevation models]] available in GenPhysX. Derived parameters are: 
+
+*Orography (LH, Y7, Y8, Y9, Z0 and ZP) 
+*Slope (SLA) 
+*[[Aspect]] (FSA)
+
+<br> 
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%" align="center"
+|-
+! scope="col" | Name<br> 
+! scope="col" | Resolution<br> 
+! scope="col" | Coverage<br> 
+! scope="col" | Vertical Reference (datum)<br>
+! scope="col" | Pros<br> 
+! scope="col" | Cons<br>
+|-
+| align="center" | [[GTOPO30]] (aka "USGS")<br> 
+| align="center" | ~ 900m<br> 
+| align="center" | Global<br> 
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*Used by various operational models 
+*No gaps<br>
+
+| align="left" | 
+*Low resolution 
+*Some glitches at high latitudes<br> 
+*Missing small islands<br> 
+*Some known errors (e.g. "ghost" mountain in BC)<br>
+*Bad choice for Z0 of grids under 10Km resolution 
+
+|-
+| align="center" | [[US_Navy|USNAVY]]<br> 
+| align="center" | ~ 18.5 Km<br> 
+| align="center" | Global<br> 
+| align="center" |
+| align="left" |
+*Used by Genesis
+| align="left" | 
+*Low resolution 
+
+
+
+
+|-
+| align="center" | [[GMTED2010]]<br>(GMTED30)(GMTED15)(GMTED75)<br> 
+| align="center" | ~1km, ~500m, ~250m <br> 
+| align="center" | &nbsp;-56&lt;lat&lt;+84 <br>Only product MEAN30 has Antarctica and Groenland
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*Available at 3 spatial resolutions
+
+| align="left" | 
+*Tested by few users<br>
+*Missing Antarctica and Groenland for all products except MEAN of GMTED30
+*Original data all have a square area with 0 as value in lake Superior, this has been repaired by replacing 0 with value=height of lake.
+*As of August 2021, Greenland has been added to  GMTED15 and GMTED75 using cubic interpolation on GMTED30. And the same way, Antarctica to GMTED15 only, not on GMTED75.
+
+|-
+| align="center" | [[SRTM-DEM]]<br> 
+| align="center" | ~ 30m for v3.0 <br>  (90m for SRTMv4)<br> 
+| align="center" | &nbsp;-60&lt;lat&lt;+60<br> 
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*High resolution<br>
+
+| align="left" | 
+*High latitudes missing 
+*Tested by few users<br>
+
+|-
+| align="center" | [[FABDEM]]<br> 
+| align="center" | ~ 30m  <br> 
+| align="center" | &nbsp;-83&lt;lat&lt;+83<br> 
+| align="center" | EGM2008 geoid, WGS84
+| align="left" | 
+*Very high resolution<br>
+
+| align="left" | 
+ 
+*Tested by few users<br>
+
+|-
+| align="center" | [[ASTER GDEM]]<br> 
+| align="center" | ~ 30m<br> 
+| align="center" | -83&lt;lat&lt;+83<br> 
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*Very high resolution<br>
+
+| align="left" | 
+*“Experimental” or “research grade” product 
+*Tested by few users
+
+|-
+| align="center" | [[CDED250]]<br> 
+| align="center" | ~ 90m<br> 
+| align="center" | Canada<br> 
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*High resolution<br>
+
+| align="left" | 
+*Tested by few users<br> 
+*See [[CDED#Validation_and_limitations|limitations]]
+
+|-
+| align="center" | [[CDED50]]<br> 
+| align="center" | ~ 20m<br> 
+| align="center" | Canada<br> 
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*Very high resolution<br>
+
+| align="left" | 
+*Tested by few users<br> 
+*See [[CDED#Validation_and_limitations|limitations]]
+
+|-
+| align="center" | [[CDEM]]<br> 
+| align="center" | ~ 20m<br> 
+| align="center" | Canada<br> 
+| align="center" | EGM96 geoid, orthometric
+| align="left" | 
+*Very high resolution<br>
+
+| align="left" | 
+*Tested by few users<br> 
+*See [[CDEM#Validation_and_limitations|limitations]]
+
+|-
+| align="center" | [[TDM90]]<br> 
+| align="center" | ~ 90m<br> 
+| align="center" | Global<br> 
+| align="center" | Ellipsoid WGS84
+| align="left" | 
+*High resolution<br>
+
+| align="left" | 
+*Tested by few users, still contains many tiles with missing values, values over water need to be masked out<br> 
+|}
+
+=== Warnings and notes  ===
+
+(this is in French since directly copied from a previous source) Voici quelques éléments important à prendre en compte lors du traitement de [[DEM]]s haute résolution avec GenPhysX&nbsp;: 
+
+*Lorsque la région d'intérêt (i.e. le fichier standard) couvre une partie du Canada et des États-Unis&nbsp;: lorsque les données [[DNEC1]] et [[SRTM-DEM]] sont utilisés pour l'orographie d'un même fichier standard, le phénomène suivant se produit pour les valeurs de pentes; puisque la pente dépend fortement de la résolution spatiale des données sources et qu'il y a une différence de résolution spatiale importante (un facteur 4) entre DNEC1 et SRTM-DEM, les valeurs de pentes ont des plages de valeur différentes d'une part et d'autre de la frontière et ne peuvent conséquemment être comparées. Les nombreux échanges avec Jocelyn Mailhot semblent indiquer que ce phénomène ne constitue pas un problème pour les modèles météo puisque les valeurs de pente et d'aspect ne sont considérés que localement et jamais globalement. 
+*Les valeurs d'[[Aspect]] (orientation de la pente) lorsque la pente est nulle&nbsp;: il a été convenu que lorsque les pentes sont nulles, par exemple sur les surfaces d'eau, la moyenne d'aspect par cadran sera nulle pour tous les cadrans. 
+*Les données DNEC1 dans les régions plates&nbsp;: les données DNEC1 d'origine sont arrondies à l'entier le plus près. Cette réalité devient problématique lors du calcul de la pente et de l'aspect pour les régions avec peu de dénivellations, par exemple dans les prairies canadiennes. On observe aisément l'effet d'escalier sur les résultats de pente et d'aspect sur le fichier standard à plus basse résolution. Une solution envisagée mais qui n'a pas été mise en oeuvre est de passer un filtre passe-bas 3x3 sur les données DNEC1 pour les régions plates, cela réduirait l'effet indésirable mais réduit la qualité des données d'origine.
+*La hauteur selon le datum ellipsoidal n'est pas la même chose que la hauteur orthometrique selon un geoid. Il faut passer par une formule de conversion :  h = H + N  <br>
+** h :  hauteur  ellipsoid
+** H :  hauteur  orthometric
+** N :  hauteur  gravitationnel
+
+== Land-Water Mask (MG)  ==
+
+This correspond to the 'fractional land coverage area' and the 'MG' field. At the moment, it is not possible to combine land-water mask databases. See page [[Land-Water Mask]] for more information.
+
+{| width="100%" cellspacing="1" cellpadding="1" border="1"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+
+|-
+| align="center" | [[MCD12Q1]] 
+| align="center" | ~ 500m 
+| align="center" | Global 
+| 
+*Used by various operational models
+*Best available resolution for Global coverage
+|
+*Tested by few users
+
+|-
+| align="center" | [[USGS-GLCC|USGS]]
+| align="center" | ~ 900m 
+| align="center" | Global 
+| 
+*Used by various operational models
+
+| 
+*Low resolution 
+*The following errors are found in RPN-FST version only (in use), original Geotiff version is error free (not in use)
+**Various islands missing
+**Corrupted data for Hawai islands
+**Crete island eaten away by missing values
+**not enough water buffer surrounding land, missing values too near or next to land. Coastal land ratios are wrong and too high in many cases. 
+**Therefore, this version is not recommended for use on its own. Currently. 
+* The Raster version of USGS will be accessible as  "USGS_R"
+
+|-
+| align="center" | [[US Navy|USNAVY]] 
+| align="center" | ~ 18.5km 
+| align="center" | Global 
+| 
+*Used by Genesis to complete USGS (RPN-FST version)
+
+| 
+*Low resolution 
+*Contains several errors (fake islands near Columbia, Somalia and Antarctica)
+|-
+| align="center" | [[GLC2000]] 
+| align="center" | ~ 1km 
+| align="center" | Global 
+| 
+| 
+*No distinction between ocean and inland-lake 
+*Tested by few users
+
+<br> 
+
+|-
+| align="center" | [[GlobCover]] 
+| align="center" | ~ 300m 
+| align="center" | lat&gt;-65.0 
+| 
+*Medium resolution 
+*Good representation of lakes
+
+| 
+*Antarctica missing 
+*No distinction between ocean, inland-lake and nodata THUS UNUSABLE FOR MG IN ITS PRESENT STATE 
+*Tested by few users
+|-
+| align="center" | [[CCI_LC]] 
+| align="center" | ~ 300m 
+| align="center" | Global
+| 
+*Medium resolution
+*coverage over Antarctica
+| 
+*Lake, sea-water and no-data are all the same value (210) 
+*No distinction between ocean, inland-lake
+*Tested by few users
+|-
+| align="center" | [[CanVec]] 
+| align="center" | ~ 20m 
+| align="center" | Canada 
+| 
+*Very high resolution 
+*Vector data
+
+| 
+*Tested by few users
+|-
+| align="center" | [[AAFC]] (2015) 
+| align="center" | 30m 
+| align="center" | Canada (partial) 
+| 
+*High resolution
+
+| 
+
+*Areas may have 'nodata' value because of cloud coverage 
+*Tested by few users 
+*Missing data in Northern part of most provinces, where there are no crops.
+
+
+|}
+
+== Land Use Land Cover (VG)  ==
+
+All classes must be remapped to the [[GenPhysX/RPN VG classification|26-classes RPN VG classification]] via a look-up table (LUT). Information from original datasets is severely degraded in the process. 
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+
+|-
+| align="center" | [[MCD12Q1]] 
+| align="center" | ~ 500m 
+| align="center" | Global 
+| 
+*Used by various operational models
+*Best available resolution for Global coverage
+
+| 
+*Medium resolution
+|-
+| align="center" | [[USGS-GLCC|USGS]]<br>USGS_R 
+| align="center" | ~ 900m 
+| align="center" | Global 
+| 
+*Used by various operational models
+
+| 
+*Low resolution
+*Same comments as USGS mask, the RPN FST format version contains many errors
+*The Raster version of USGS will be accessible as  "USGS_R"
+
+|-
+| align="center" | [[CCRN]] 
+| align="center" | &nbsp;~ 100km   
+| align="center" | Global 
+| 
+* Used by Genesis as filler for USGS  
+| 
+*Low resolution
+
+|-
+| align="center" | [[GlobCover]] 
+| align="center" | ~ 300m 
+| align="center" | lat &gt; -65
+| 
+*Medium resolution
+
+| 
+*Antarctica missing
+*Lake, sea-water and no-data are all the same value (210) 
+*Correspondence table questioned 
+*Tested by few users
+*Where lands are seen as very bright or white in color (Quarry, Sands) could be reported as Glaciers (44.685N, 79.495W) 
+
+|-
+| align="center" | [[CCI_LC]] 
+| align="center" | ~ 300m 
+| align="center" | Global
+| 
+*Medium resolution
+*coverage over Antarctica
+*Where lands are seen as very bright or white in color (Quarry, Sands) are reported correctly as bare areas (200)
+| 
+*Lake, sea-water and no-data are all the same value (210) 
+*Correspondence table questioned 
+*Tested by few users
+
+|-
+| align="center" | [[GLC2000]] 
+| align="center" | &nbsp;~ 1km 
+| align="center" | Global 
+| 
+*Global
+
+| 
+*Tested by few users
+
+|-
+| align="center" | [[CCRS LC 2005|CCRS]] 
+| align="center" | ~ 250m 
+| align="center" | Canada 
+| 
+*Medium resolution
+
+| 
+*See [[CCRS LC 2005#Validation|details here]] 
+*Lake, sea-water and no-data are all the same value (37) 
+*Correspondence table provisory 
+*Tested by few users
+
+|-
+| align="center" | [[EOSD]] 
+| align="center" | 25m 
+| align="center" | Canada (partial) 
+| 
+*High resolution
+
+| 
+*Correspondence table provisory 
+*Strong classification for forested areas, weaker for other cover types. 
+*Areas may have 'nodata' value because of cloud coverage 
+*Tested by few users 
+*Missing data in south of Alberta, Saskatchewan, Manitoba and Ontario, and on the northern regions of Canada.
+*No urban areas, all seen as bare soil 
+|-
+| align="center" | [[CORINE]] 
+| align="center" | ~ 250m 
+| align="center" | Europe 
+| 
+*Medium resolution
+
+| 
+*Missing Yugoslavia, Switzerland and Norway 
+*Tested by few users
+
+|-
+| align="center" | [[LCC2000-V]] 
+| align="center" | ~ 30m 
+| align="center" | Canada 
+| 
+*High resolution 
+*Combines data from AAFC, CFS (EOSD) and CCRS
+
+| 
+*Tested by few users
+*Long processing time
+
+|-
+| align="center" | [[AAFC]] (2015) 
+| align="center" | 30m 
+| align="center" | Canada (partial) 
+| 
+*High resolution
+
+| 
+*Correspondence table provisory 
+*Strong classification for crops areas.
+*Areas may have 'nodata' value because of cloud coverage 
+*Tested by few users 
+*Missing data in Northern part of most provinces, where there are no crops.
+
+|-
+| align="center" | [[NALCMS]] (2010) 
+| align="center" | 250m, 30m 
+| align="center" | North America 
+| 
+*Medium resolution
+*Very High resolution
+|
+*Correspondence table provisory
+*Updated 2010 data on land cover changes 
+*Data available for North America only
+
+<br>
+
+|}
+=== Comparisons of Land Use Land Cover Datasets  ===
+* [[GenPhysX/NALCMS vs CCI_LC | NALCMS vs. CCI_LC ]]
+
+== Vegetation Canopy Height  ==
+
+Values on land only are to be considered, all values on water must be ignored <br> All values on urban areas should be ignored (0.01 m&nbsp;!!!) 
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+|-
+| align="center" | [[GLAS]] 
+| align="center" | ~ 900m, 30 arc sec 
+| align="center" | Global 
+| 
+*Modification was made to replace all 0 on water by NoData=255
+
+| 
+*NoData not defined 
+*No distinction between 0 on land and 0 on water 
+*'''"Canopy" heights over Tundra/Agricultural/Prairie regions are MUCH larger than in other databases!!!! Is it appropriate to use a "canopy height" for these regions?''' 
+*'''What does this field mean for regions with sparse trees?'''
+
+|}
+
+== Soil  ==
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+|-
+| align="center" | [[USDA]]
+| align="center" | ~ 1km 
+| align="center" | USA 
+| 
+*Used by various operational models 
+* 5 layers (originally 11 layers but regrouped as 5)
+
+| 
+*USA&nbsp;only
+
+|-
+| align="center" | [[AGRC]]
+| align="center" | ~ 10km 
+| align="center" | Canada 
+| 
+*Used by many operational models
+
+| 
+*Canada only 
+*One layer only 
+*Rather noisy 
+*Low resolution
+
+|-
+| align="center" | [[FAO]] 
+| align="center" | ~ 1/12 degree (10Km) 
+| align="center" | Global 
+| 
+*Used by various operational models 
+*No gaps
+
+| 
+*One layer only 
+*Low resolution
+
+|-
+| align="center" | [[HWSD|HWSD]] 
+| align="center" | 30 arc sec (1km at equator)
+| align="center" | Global
+| 
+*Two layers (top and sub)
+| 
+*Untested
+
+|-
+| align="center" | [[JPL]] 
+| align="center" | ~ 112 arc sec (3.5Km at equator) 
+| align="center" | Global 
+| 
+*No gaps
+
+| 
+*One layer only 
+*Untested
+
+|-
+| align="center" | [[CANSIS]] 
+| align="center" | ~ 1km
+| align="center" | North America, part of Russia and Greenland 
+| 
+*3 layers (10,25,375 cm)
+*Used by CRCM III (Canadian Regional Climate Model)
+*contains also depth to bedrock data.
+| 
+* North America only
+
+|-
+| align="center" | [[BNU]] 
+| align="center" | ~ 1km
+| align="center" | Global
+| 
+*8 layers (.045,.091, 0.166, 0.289, 0.493, 0.829, 1.383, 2.296 m)
+*contains also soil Hydraulic parameters and more.
+*Most recent and detailed soil data
+|
+*Untested 
+|-
+| align="center" | Gridded [[SLC]] 
+| align="center" | ~ 90m
+| align="center" | Canada only
+| 
+*6 layers ( 0-5cm, 5-15cm, 15-30cm, 30-60cm, 60-100cm, 100-200cm )
+*Most recent and detailed soil data over Canada
+|
+|-
+| align="center" | [[SoilGrids]] 
+| align="center" | ~ 250m
+| align="center" | Global
+| 
+*7 layers ( 0, 5cm, 15cm, 30cm, 60cm, 100cm, 200cm )
+*soil mapping based on spatial predictions methods 
+|
+*For more informations see [https://www.isric.org/explore/soilgrids ISRIC]
+|-
+| align="center" | [[GSRS]] 
+| align="center" | 30 arcsec (1km)
+| align="center" | Global 60S to 90N
+| 
+*Contains only Thickness of Soil to bedrock
+| 
+*Untested
+|}
+
+=== Warnings and notes  ===
+
+*See the [http://mrbdoc/man/dev/genphysx/soil_mask problems related to the masking of US Department of Agriculture soil types]
+
+== Hydrology ==
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+|-
+| align="center" | [[NHN]] 
+| align="center" | 0.0000001 degree
+| align="center" | Canada
+|  
+| 
+|-
+| align="center" | [[NHD]] 
+| align="center" | 0.0000001 degree
+| align="center" | USA
+|  
+| 
+|}
+
+
+== Geoid Height ==
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+|-
+| align="center" | [[EGM96]] 
+| align="center" | 1/4 degree
+| align="center" | Global
+|  
+| 
+|-
+| align="center" | [[EGM2008]] 
+| align="center" | 1/24 degree
+| align="center" | Global
+|  
+| 
+|}
+
+== Bathymetry ==
+
+{| cellspacing="1" cellpadding="1" border="1" width="100%"
+|-
+! scope="col" | Name 
+! scope="col" | Resolution 
+! scope="col" | Coverage 
+! scope="col" | Pros 
+! scope="col" | Cons
+|-
+| align="center" | [[GEBCO]] 
+| align="center" | 900m
+| align="center" | Global
+|  
+| 
+|-
+| align="center" | [[CHS]] 
+| align="center" | 100m
+| align="center" | Canada
+|  
+| 
+|-
+| align="center" | [[NCEI]] 
+| align="center" | 90m
+| align="center" | USA
+|  
+| 
+|-
+| align="center" | [[HydroLakes]] 
+| align="center" |  average map scale [ 1:100,000 , 1:250,000 ], some coarsest at 1:1,000,000
+| align="center" | global lakes mean depth
+| 
+| 
+|}
+
+
