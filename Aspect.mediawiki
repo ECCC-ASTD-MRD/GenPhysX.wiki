@@ -1,0 +1,22 @@
+Documentation of aspect calculations
+
+{{Stub}}
+
+== Description ==
+
+The aspect is the direction of a slope.
+
+== Uses within GenPhysX ==
+
+[[GenPhysX]] calculates the aspect of a digital terrain model. Aspect is calculated for each 90-degree grid point. It has been agreed that when slopes are zero, for example on water surfaces, the average aspect per quadrant will be zero for all quadrants.
+
+Most of the database are tiled, for slope and aspect we need to load more than one tile at a time to get the values on borders so depending on the tiling mechanism of each database, the processing is different. At the moment we only did the algorithms for [[SRTM-DEM]], [[CDED50]] and [[CDED250]].
+
+== Other  ==
+
+Since GDAL 1.7.0, there's [http://www.gdal.org/gdaldem.html gdaldem] that can compute aspect directly.
+
+== References ==
+
+See this [http://www.perrygeo.net/wordpress/?p=162 entry on how to correctly calculate the average aspect] (i.e. we can't average azimuths directly).
+
