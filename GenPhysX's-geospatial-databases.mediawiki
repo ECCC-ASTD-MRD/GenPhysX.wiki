@@ -4,14 +4,13 @@ Aggregated description of the [[geospatial databases]] supported by [[GenPhysX]]
 == General notes  ==
 
 * Please refer to the individual pages of the [[geospatial databases]] to learn about their specifications.
-* If your target grid is of higher spatial resolution than any of the source geospatial database, you must specify 'celldim =2' when [[Using-GenPhysX-2.0's-Quick-Guide#running-genphysx|running GenPhysX]] otherwise some of the target grid points will be empty.
-* [[Ayrton Zadra]] documented [http://iweb.cmc.ec.gc.ca/~armnaza/aux_tutorial/tutorial_probs.html examples of problems with current databases], screenshots included. Specifically:
+* If your target grid is of higher spatial resolution than any of the source geospatial database, you must specify 'celldim =2' when [[Using-GenPhysX-2.0's-Quick-Guide#user-content-celldim|running GenPhysX]] otherwise some of the target grid points will be empty.
+* Datasets are not perfect and often contain problems. Examples include: 
 ** "Ghost" mountain in USGS BC area
 ** CDED topography missing near the coast of some areas
 ** Discrepancies between vegetation databases
 ** Border impact of SRTM and USGS topography 
 * Consistency among databases is not guaranteed.
-* The geospatial databases are located on ''hawa:/data/shared_1_b0/armn/''
 
 
 == Topography  ==
