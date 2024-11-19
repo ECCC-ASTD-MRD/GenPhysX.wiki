@@ -1,1 +1,3 @@
-Welcome to the GenPhysX wiki!
+Welcome to the [[GenPhysX]] wiki!
+
+
