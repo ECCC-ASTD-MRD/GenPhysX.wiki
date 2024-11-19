@@ -1,4 +1,4 @@
-igital elevation models (DEM) are [[geospatial databases]] digitally representing the topography of an area.
+Digital elevation models (DEM) are [[geospatial databases]] digitally representing the topography of an area.
 
 
 == Description ==
