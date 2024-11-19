@@ -19,10 +19,6 @@
 Known uses at CMC:
 * Integrated into [[Genesis]]
 
-The raw data is found at this location: <code>/data/cmds/afsm/lib/geo/RPN/mg_navy/masq_us.fst</code>
 
 
-== See also ==
 
-* [[GenPhysX/Databases]]
-* [[Geospatial databases]]
