@@ -15,7 +15,7 @@ Aggregated description of the [[geospatial databases]] supported by [[GenPhysX]]
 
 == Topography  ==
 
-Here's the [[Digital elevation models]] available in GenPhysX. Derived parameters are: 
+Here's the [https://en.wikipedia.org/wiki/Digital_elevation_model Digital elevation models] available in GenPhysX. Derived parameters are: 
 
 *Orography (LH, Y7, Y8, Y9, Z0 and ZP) 
 *Slope (SLA) 
