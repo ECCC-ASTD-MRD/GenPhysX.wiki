@@ -1,0 +1,46 @@
+ocumentation of the [[Digital Elevation Model]] (DEM) dataset named SRTM-DEM.
+
+
+== Description ==
+
+Données de modèle numérique d'élévation acquises en février 2000 par la navette Endeavour couvrant pratiquement toute la planète à haute résolution. Attention : ces données sont distribuées selon divers niveaux de post-traitement, c'est à dire que différents algorithmes ont été utilisés, par exemple, pour combler les trous d'ombre radar et le bruit sur les surfaces d'eau. Faits saillants :
+
+=== Metadata ===
+
+* Couverture de pratiquement toute la planète (jusqu'à 60 degrés nord/sud)
+* La version 2.1 a une résolution spatiale de 3 arc-seconde (environ 90m à la latitude de Montréal) (1 arc-seconde pour les États-Unis) 
+* La version 3.0 a une résolution de 1 arc-seconde (environ 30m) partout.
+* Données gratuites
+* Interférométrie radar (donc sans interpolation)
+* Topographie du dessus des obstacles (e.g. bâtiments)
+
+=== Sub-products ===
+
+HydroSHEDS data
+* Données de MNA basées sur les  SRTM-DEM et offertes à la même résolution. Ces données sont appropriées pour les applications hydrologiques puisque ces données sont consistentes au niveau des bassins versants et de l'écoulement des rivières et autres éléments hydrographiques. Pour autres applications, utiliser les données SRTM-DEM v.4. Site web des données [http://hydrosheds.cr.usgs.gov/ HydroSHEDS]. 
+
+
+== Uses at the CMC ==
+
+Known uses at CMC:
+
+* SRTM-DEM data is integrated into [[GenPhysX]] since October 2008. Suite à plusieurs échanges avec les scientifiques derrière les données SRTM-DEM, il est clair que la version des données SRTM-DEM à favoriser est [http://srtm.csi.cgiar.org/ la version 4 du CGIAR-CSI]. 
+
+* SRTM-DEM data is used by [[UrbanX]].
+
+* SRTM-DEM data can be visualized in [[SPI]].
+
+
+=== Data evaluation ===
+
+Known issues:
+* There is a visible diamond shape patch in the center of the following 4 tiles: srtm_15_06 srtm_15_07 srtm_16_06 srtm_16_07 (version 2.1 alias v4). Fixed in version 3.0
+
+Scientific publications:
+* [http://www.sciencedirect.com/science?_ob=GatewayURL&_method=citationSearch&_urlVersion=4&_origin=SDVIALERTHTML&_version=1&_uoikey=B6V6V-52F6MJD-3&md5=1d8fa70ac30761c55203169ffe13a061&graphAbs=y 'Spatial structure and landscape associations of SRTM error' by Ashton Shortridge, Joseph Messina]
+
+== See also ==
+
+* The [http://en.wikipedia.org/wiki/SRTM SRTM article on Wikipedia]
+
+
